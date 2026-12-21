@@ -9,6 +9,8 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<GrapheRepository>();
+builder.Services.AddScoped<CatalogueRepository>();
+
 
 var app = builder.Build();
 
