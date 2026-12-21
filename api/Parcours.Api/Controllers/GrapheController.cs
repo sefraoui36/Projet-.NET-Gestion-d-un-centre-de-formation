@@ -15,4 +15,7 @@ public class GrapheController(GrapheRepository repo) : ControllerBase
 
     [HttpGet("etudiants/{id:int}/similaires")]
     public async Task<IActionResult> Similaires(int id) => Ok(await repo.SimilairesAsync(id));
+
+    [HttpGet("complet")]
+    public async Task<IActionResult> Complet() => Ok(await repo.GetGrapheCompletAsync());
 }
