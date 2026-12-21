@@ -45,18 +45,25 @@ export function RecommandationPage() {
   const [historique, setHistorique] = useState<HistoriqueItem[]>([]);
   const [similaires, setSimilaires] = useState<ProfilSimilaire[]>([]);
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const chargerTout = async () => {
+  const chargerTout = async (idOverride?: string) => {
+    const id = idOverride ?? etudiantId;
+    if (idOverride) setEtudiantId(idOverride);
+
     setMessage("");
+    setLoading(true);
     try {
       const [recRes, histRes, simRes] = await Promise.all([
-        fetch(`${API_BASE}/recommandation/etudiants/${etudiantId}`),
-        fetch(`${API_BASE}/parcours/etudiants/${etudiantId}/historique`),
-        fetch(`${API_BASE}/graphe/etudiants/${etudiantId}/similaires`),
+        fetch(`${API_BASE}/recommandation/etudiants/${id}`),
+        fetch(`${API_BASE}/parcours/etudiants/${id}/historique`),
+        fetch(`${API_BASE}/graphe/etudiants/${id}/similaires`),
       ]);
 
       if (!recRes.ok) {
         setRec(null);
+        setHistorique([]);
+        setSimilaires([]);
         setMessage("Étudiant ou métier visé introuvable.");
         return;
       }
@@ -65,7 +72,9 @@ export function RecommandationPage() {
       if (histRes.ok) setHistorique(await histRes.json());
       if (simRes.ok) setSimilaires(await simRes.json());
     } catch (e) {
-      setMessage(`Erreur : ${(e as Error).message}`);
+      setMessage(`Erreur de connexion à l'API : ${(e as Error).message}`);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -81,131 +90,303 @@ export function RecommandationPage() {
   };
 
   return (
-    <div style={{ maxWidth: 1000, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
-      <h1>Recommandation de Parcours</h1>
-
-      <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 20 }}>
-        <label>
-          ID Étudiant :{" "}
-          <input
-            type="number"
-            min={1}
-            value={etudiantId}
-            onChange={(e) => setEtudiantId(e.target.value)}
-            style={{ width: 70 }}
-          />
-        </label>
-        <button onClick={chargerTout}>Analyser le profil</button>
-        {rec && (
-          <>
-            <button onClick={sauvegarder}>Sauvegarder dans l'historique</button>
-            <a
-              href={`${API_BASE}/parcours/etudiants/${etudiantId}/pdf`}
-              target="_blank"
-              rel="noreferrer"
-              style={{
-                padding: "6px 12px",
-                background: "#2563eb",
-                color: "#fff",
-                borderRadius: 4,
-                textDecoration: "none",
-              }}
-            >
-              Télécharger PDF
-            </a>
-          </>
-        )}
+    <div className="page">
+      <div style={{ marginBottom: 24 }}>
+        <h1 className="page-title">Recommandation de Parcours</h1>
+        <p className="page-subtitle">
+          Analysez les compétences d'un étudiant, identifiez ses lacunes et générez un parcours optimisé.
+        </p>
       </div>
 
-      {message && (
-        <div style={{ padding: 10, background: "#1e3a5f", borderRadius: 6, marginBottom: 16 }}>
-          {message}
+      {/* Barre de recherche dans une carte */}
+      <div className="card" style={{ marginBottom: 24 }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 12,
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+            <label style={{ color: "var(--muted)", fontSize: 13, fontWeight: 600 }}>
+              ID Étudiant
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={etudiantId}
+              onChange={(e) => setEtudiantId(e.target.value)}
+              style={{ width: 85 }}
+            />
+            <button className="btn-primary" onClick={() => chargerTout()} disabled={loading}>
+              {loading ? "Analyse en cours..." : "Analyser le profil"}
+            </button>
+
+            <span style={{ color: "var(--border)", margin: "0 4px" }}>|</span>
+            <span style={{ color: "var(--muted)", fontSize: 12 }}>Accès rapide :</span>
+            {[
+              { id: "1", nom: "Yassine" },
+              { id: "2", nom: "Sara" },
+              { id: "3", nom: "Omar" },
+            ].map((e) => (
+              <button
+                key={e.id}
+                onClick={() => chargerTout(e.id)}
+                style={{ padding: "6px 10px", fontSize: 12 }}
+              >
+                #{e.id} {e.nom}
+              </button>
+            ))}
+          </div>
+
+          {rec && (
+            <div style={{ display: "flex", gap: 10 }}>
+              <button onClick={sauvegarder}>Sauvegarder</button>
+              <a
+                className="btn-primary"
+                href={`${API_BASE}/parcours/etudiants/${etudiantId}/pdf`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Télécharger PDF
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {message && <div className="alert">{message}</div>}
+
+      {/* État vide avant la première analyse */}
+      {!rec && !loading && (
+        <div
+          className="card"
+          style={{
+            textAlign: "center",
+            padding: "56px 24px",
+            borderStyle: "dashed",
+          }}
+        >
+          <div style={{ fontSize: 32, marginBottom: 12 }}>🎯</div>
+          <h3 style={{ margin: "0 0 8px", fontSize: 18 }}>Prêt à analyser un profil</h3>
+          <p style={{ color: "var(--muted)", maxWidth: 420, margin: "0 auto 20px", fontSize: 14 }}>
+            Saisissez un identifiant d'étudiant ci-dessus ou cliquez sur un accès rapide pour calculer
+            sa compatibilité métier et le parcours idéal.
+          </p>
+          <button className="btn-primary" onClick={() => chargerTout("1")}>
+            Lancer un exemple avec Yassine (#1)
+          </button>
         </div>
       )}
 
+      {/* Résultats de l'analyse */}
       {rec && (
         <div style={{ display: "grid", gap: 20 }}>
-          <section style={{ border: "1px solid #444", padding: 16, borderRadius: 8 }}>
-            <h2>
-              {rec.etudiantNom} — {rec.metierVise}
-            </h2>
-            <p>
-              <strong>Compatibilité :</strong> {rec.compatibiliteAvantPourcent}% →{" "}
-              <span style={{ color: "#22c55e", fontWeight: 700 }}>
-                {rec.compatibiliteApresPourcent}%
-              </span>
-            </p>
-            <p>
-              <strong>Durée totale :</strong> {rec.dureeTotaleHeures} heures
-            </p>
-            <p>
-              <strong>Lacunes initiales :</strong>{" "}
-              {rec.lacunesInitiales.length > 0 ? rec.lacunesInitiales.join(", ") : "Aucune"}
-            </p>
+          {/* Cartes KPI */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: 16,
+            }}
+          >
+            <div className="card">
+              <div style={{ color: "var(--muted)", fontSize: 12, marginBottom: 6 }}>
+                ÉTUDIANT & MÉTIER VISÉ
+              </div>
+              <div style={{ fontSize: 20, fontWeight: 700 }}>{rec.etudiantNom}</div>
+              <div style={{ color: "#a5b4fc", fontSize: 13, marginTop: 4 }}>{rec.metierVise}</div>
+            </div>
 
-            <h3>Parcours recommandé</h3>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
-              <thead>
-                <tr style={{ borderBottom: "1px solid #666" }}>
-                  <th style={{ padding: 8 }}>#</th>
-                  <th style={{ padding: 8 }}>Formation</th>
-                  <th style={{ padding: 8 }}>Durée</th>
-                  <th style={{ padding: 8 }}>Score</th>
-                  <th style={{ padding: 8 }}>Lacunes couvertes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rec.parcours.map((etape) => (
-                  <tr key={etape.formationId} style={{ borderBottom: "1px solid #333" }}>
-                    <td style={{ padding: 8 }}>{etape.ordre}</td>
-                    <td style={{ padding: 8 }}>{etape.nom}</td>
-                    <td style={{ padding: 8 }}>{etape.dureeHeures} h</td>
-                    <td style={{ padding: 8 }}>{etape.scorePourcentage}%</td>
-                    <td style={{ padding: 8 }}>
-                      {etape.lacunesCouvertes.length > 0
-                        ? etape.lacunesCouvertes.join(", ")
-                        : etape.estPrerequis
-                        ? "Prérequis"
-                        : "-"}
-                    </td>
-                  </tr>
+            <div className="card">
+              <div style={{ color: "var(--muted)", fontSize: 12, marginBottom: 6 }}>
+                COMPATIBILITÉ
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ fontSize: 20, fontWeight: 700 }}>
+                  {rec.compatibiliteAvantPourcent}%
+                </span>
+                <span style={{ color: "var(--muted)" }}>→</span>
+                <span className="badge-success" style={{ fontSize: 15 }}>
+                  {rec.compatibiliteApresPourcent}%
+                </span>
+              </div>
+              <div
+                style={{
+                  height: 6,
+                  background: "var(--bg)",
+                  borderRadius: 999,
+                  marginTop: 12,
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    height: "100%",
+                    width: `${rec.compatibiliteApresPourcent}%`,
+                    background: "linear-gradient(90deg, #6366f1, #10b981)",
+                    borderRadius: 999,
+                    transition: "width 0.4s ease",
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="card">
+              <div style={{ color: "var(--muted)", fontSize: 12, marginBottom: 6 }}>
+                DURÉE TOTALE ESTIMÉE
+              </div>
+              <div style={{ fontSize: 22, fontWeight: 700 }}>{rec.dureeTotaleHeures} h</div>
+              <div style={{ color: "var(--muted)", fontSize: 12, marginTop: 4 }}>
+                {rec.parcours.length} étape(s) recommandée(s)
+              </div>
+            </div>
+          </div>
+
+          {/* Lacunes initiales */}
+          <div className="card">
+            <div style={{ fontSize: 13, color: "var(--muted)", fontWeight: 600, marginBottom: 10 }}>
+              LACUNES INITIALES IDENTIFIÉES ({rec.lacunesInitiales.length})
+            </div>
+            {rec.lacunesInitiales.length === 0 ? (
+              <span className="badge-success">Aucune lacune — profil déjà complet !</span>
+            ) : (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {rec.lacunesInitiales.map((l) => (
+                  <span
+                    key={l}
+                    style={{
+                      padding: "5px 12px",
+                      borderRadius: 999,
+                      background: "rgba(245, 158, 11, 0.14)",
+                      border: "1px solid rgba(245, 158, 11, 0.35)",
+                      color: "#fbbf24",
+                      fontSize: 13,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {l}
+                  </span>
                 ))}
-              </tbody>
-            </table>
-          </section>
+              </div>
+            )}
+          </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-            <section style={{ border: "1px solid #444", padding: 16, borderRadius: 8 }}>
-              <h2>Profils similaires ({similaires.length})</h2>
+          {/* Tableau du parcours */}
+          <div className="card">
+            <h2 style={{ margin: "0 0 14px", fontSize: 18 }}>Parcours de formation recommandé</h2>
+            <div style={{ overflowX: "auto" }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th style={{ width: 50 }}>#</th>
+                    <th>Formation</th>
+                    <th>Durée</th>
+                    <th>Score</th>
+                    <th>Lacunes couvertes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rec.parcours.map((etape) => (
+                    <tr key={etape.formationId}>
+                      <td style={{ color: "var(--muted)", fontWeight: 700 }}>{etape.ordre}</td>
+                      <td style={{ fontWeight: 600 }}>{etape.nom}</td>
+                      <td>{etape.dureeHeures} h</td>
+                      <td>
+                        <span className="badge-success">{etape.scorePourcentage}%</span>
+                      </td>
+                      <td style={{ color: "var(--muted)" }}>
+                        {etape.lacunesCouvertes.length > 0
+                          ? etape.lacunesCouvertes.join(", ")
+                          : etape.estPrerequis
+                          ? "Prérequis"
+                          : "-"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Profils similaires & Historique */}
+          <div className="grid-2">
+            <div className="card">
+              <h2 style={{ margin: "0 0 12px", fontSize: 17 }}>
+                Profils similaires ({similaires.length})
+              </h2>
               {similaires.length === 0 ? (
-                <p>Aucun profil similaire trouvé.</p>
+                <p style={{ color: "var(--muted)", fontSize: 14, margin: 0 }}>
+                  Aucun profil similaire trouvé.
+                </p>
               ) : (
                 <ul>
                   {similaires.map((s) => (
-                    <li key={s.etudiantId}>
-                      <strong>{s.nom}</strong> (ID {s.etudiantId}) — {s.competencesCommunes}{" "}
-                      compétence(s) en commun
+                    <li
+                      key={s.etudiantId}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <span>
+                        <strong>{s.nom}</strong>{" "}
+                        <span style={{ color: "var(--muted)", fontSize: 12 }}>
+                          (ID {s.etudiantId})
+                        </span>
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 12,
+                          color: "#a5b4fc",
+                          background: "var(--info-bg)",
+                          padding: "3px 9px",
+                          borderRadius: 999,
+                        }}
+                      >
+                        {s.competencesCommunes} en commun
+                      </span>
                     </li>
                   ))}
                 </ul>
               )}
-            </section>
+            </div>
 
-            <section style={{ border: "1px solid #444", padding: 16, borderRadius: 8 }}>
-              <h2>Historique sauvegardé ({historique.length})</h2>
+            <div className="card">
+              <h2 style={{ margin: "0 0 12px", fontSize: 17 }}>
+                Historique sauvegardé ({historique.length})
+              </h2>
               {historique.length === 0 ? (
-                <p>Aucune sauvegarde pour cet étudiant.</p>
+                <p style={{ color: "var(--muted)", fontSize: 14, margin: 0 }}>
+                  Aucune sauvegarde pour cet étudiant. Cliquez sur « Sauvegarder » pour archiver ce
+                  parcours.
+                </p>
               ) : (
                 <ul>
                   {historique.map((h) => (
-                    <li key={h.historiqueId}>
-                      {new Date(h.dateGeneration).toLocaleString()} — {h.compatibiliteAvant}% →{" "}
-                      {h.compatibiliteApres}% ({h.dureeTotaleHeures} h)
+                    <li
+                      key={h.historiqueId}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 10,
+                      }}
+                    >
+                      <span style={{ color: "var(--muted)", fontSize: 13 }}>
+                        {new Date(h.dateGeneration).toLocaleString()}
+                      </span>
+                      <span className="badge-success" style={{ fontSize: 12 }}>
+                        {h.compatibiliteAvant}% → {h.compatibiliteApres}% · {h.dureeTotaleHeures} h
+                      </span>
                     </li>
                   ))}
                 </ul>
               )}
-            </section>
+            </div>
           </div>
         </div>
       )}

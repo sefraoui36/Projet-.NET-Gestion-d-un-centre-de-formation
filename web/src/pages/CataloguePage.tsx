@@ -55,27 +55,46 @@ export function CataloguePage() {
     setTimeout(() => setMessage(""), 3500);
   };
 
-  return (
-    <div style={{ maxWidth: 1000, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
-      <h1>Catalogue & Relations du Graphe</h1>
-      {message && (
-        <div style={{ padding: 10, background: "#e0f2fe", borderRadius: 6, marginBottom: 16 }}>
-          {message}
-        </div>
-      )}
+  const countBadgeStyle = {
+    fontSize: 12,
+    padding: "2px 9px",
+    borderRadius: 999,
+    background: "var(--info-bg)",
+    color: "#a5b4fc",
+    fontWeight: 700,
+  };
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+  return (
+    <div className="page">
+      <div style={{ marginBottom: 24 }}>
+        <h1 className="page-title">Catalogue & Relations du Graphe</h1>
+        <p className="page-subtitle">
+          Gérez les formations, compétences, métiers, domaines et créez les liens du graphe SQL Server.
+        </p>
+      </div>
+
+      {message && <div className="alert">{message}</div>}
+
+      <div className="grid-2">
         {/* FORMATIONS */}
-        <section style={{ border: "1px solid #ddd", padding: 16, borderRadius: 8 }}>
-          <h2>Formations ({formations.length})</h2>
-          <ul>
+        <section className="card" style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <h2 style={{ margin: 0, fontSize: 18 }}>Formations</h2>
+            <span style={countBadgeStyle}>{formations.length}</span>
+          </div>
+          <ul style={{ flex: 1 }}>
             {formations.map((f) => (
-              <li key={f.formationId}>
-                <strong>{f.nom}</strong> — {f.dureeHeures} h (ID {f.formationId})
+              <li key={f.formationId} style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                <span>
+                  <strong>{f.nom}</strong>{" "}
+                  <span style={{ color: "var(--muted)", fontSize: 12 }}>#{f.formationId}</span>
+                </span>
+                <span className="badge-success" style={{ fontSize: 12 }}>{f.dureeHeures} h</span>
               </li>
             ))}
           </ul>
           <form
+            style={{ display: "flex", gap: 8, marginTop: 8 }}
             onSubmit={async (e) => {
               e.preventDefault();
               if (!fNom.trim()) return;
@@ -86,32 +105,38 @@ export function CataloguePage() {
             }}
           >
             <input
+              style={{ flex: 1, minWidth: 0 }}
               placeholder="Nom de la formation"
               value={fNom}
               onChange={(e) => setFNom(e.target.value)}
-            />{" "}
+            />
             <input
               type="number"
               min={1}
               style={{ width: 70 }}
               value={fDuree}
               onChange={(e) => setFDuree(Number(e.target.value))}
-            />{" "}
-            <button type="submit">Ajouter</button>
+            />
+            <button type="submit" className="btn-primary">Ajouter</button>
           </form>
         </section>
 
         {/* COMPÉTENCES */}
-        <section style={{ border: "1px solid #ddd", padding: 16, borderRadius: 8 }}>
-          <h2>Compétences ({competences.length})</h2>
-          <ul>
+        <section className="card" style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <h2 style={{ margin: 0, fontSize: 18 }}>Compétences</h2>
+            <span style={countBadgeStyle}>{competences.length}</span>
+          </div>
+          <ul style={{ flex: 1 }}>
             {competences.map((c) => (
-              <li key={c.competenceId}>
-                {c.nom} (ID {c.competenceId})
+              <li key={c.competenceId} style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>{c.nom}</span>
+                <span style={{ color: "var(--muted)", fontSize: 12 }}>#{c.competenceId}</span>
               </li>
             ))}
           </ul>
           <form
+            style={{ display: "flex", gap: 8, marginTop: 8 }}
             onSubmit={async (e) => {
               e.preventDefault();
               if (!cNom.trim()) return;
@@ -122,25 +147,31 @@ export function CataloguePage() {
             }}
           >
             <input
+              style={{ flex: 1, minWidth: 0 }}
               placeholder="Nom de la compétence"
               value={cNom}
               onChange={(e) => setCNom(e.target.value)}
-            />{" "}
-            <button type="submit">Ajouter</button>
+            />
+            <button type="submit" className="btn-primary">Ajouter</button>
           </form>
         </section>
 
         {/* MÉTIERS */}
-        <section style={{ border: "1px solid #ddd", padding: 16, borderRadius: 8 }}>
-          <h2>Métiers ({metiers.length})</h2>
-          <ul>
+        <section className="card" style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <h2 style={{ margin: 0, fontSize: 18 }}>Métiers</h2>
+            <span style={countBadgeStyle}>{metiers.length}</span>
+          </div>
+          <ul style={{ flex: 1 }}>
             {metiers.map((m) => (
-              <li key={m.metierId}>
-                {m.nom} (ID {m.metierId})
+              <li key={m.metierId} style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>{m.nom}</span>
+                <span style={{ color: "var(--muted)", fontSize: 12 }}>#{m.metierId}</span>
               </li>
             ))}
           </ul>
           <form
+            style={{ display: "flex", gap: 8, marginTop: 8 }}
             onSubmit={async (e) => {
               e.preventDefault();
               if (!mNom.trim()) return;
@@ -151,25 +182,31 @@ export function CataloguePage() {
             }}
           >
             <input
+              style={{ flex: 1, minWidth: 0 }}
               placeholder="Nom du métier"
               value={mNom}
               onChange={(e) => setMNom(e.target.value)}
-            />{" "}
-            <button type="submit">Ajouter</button>
+            />
+            <button type="submit" className="btn-primary">Ajouter</button>
           </form>
         </section>
 
         {/* DOMAINES */}
-        <section style={{ border: "1px solid #ddd", padding: 16, borderRadius: 8 }}>
-          <h2>Domaines ({domaines.length})</h2>
-          <ul>
+        <section className="card" style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <h2 style={{ margin: 0, fontSize: 18 }}>Domaines</h2>
+            <span style={countBadgeStyle}>{domaines.length}</span>
+          </div>
+          <ul style={{ flex: 1 }}>
             {domaines.map((d) => (
-              <li key={d.domaineId}>
-                {d.nom} (ID {d.domaineId})
+              <li key={d.domaineId} style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>{d.nom}</span>
+                <span style={{ color: "var(--muted)", fontSize: 12 }}>#{d.domaineId}</span>
               </li>
             ))}
           </ul>
           <form
+            style={{ display: "flex", gap: 8, marginTop: 8 }}
             onSubmit={async (e) => {
               e.preventDefault();
               if (!dNom.trim()) return;
@@ -180,130 +217,151 @@ export function CataloguePage() {
             }}
           >
             <input
+              style={{ flex: 1, minWidth: 0 }}
               placeholder="Nom du domaine"
               value={dNom}
               onChange={(e) => setDNom(e.target.value)}
-            />{" "}
-            <button type="submit">Ajouter</button>
+            />
+            <button type="submit" className="btn-primary">Ajouter</button>
           </form>
         </section>
       </div>
 
       {/* RELATIONS */}
-      <section style={{ border: "1px solid #ddd", padding: 16, borderRadius: 8, marginTop: 20 }}>
-        <h2>Créer des relations</h2>
+      <section className="card" style={{ marginTop: 20 }}>
+        <h2 style={{ margin: "0 0 16px", fontSize: 18 }}>Créer des relations dans le graphe</h2>
 
-        <div style={{ display: "grid", gap: 12 }}>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <strong>ENSEIGNE :</strong>
-            <select value={relFormationId} onChange={(e) => setRelFormationId(e.target.value)}>
-              <option value="">-- Formation --</option>
-              {formations.map((f) => (
-                <option key={f.formationId} value={f.formationId}>{f.nom}</option>
-              ))}
-            </select>
-            <span>→</span>
-            <select value={relCompetenceId} onChange={(e) => setRelCompetenceId(e.target.value)}>
-              <option value="">-- Compétence --</option>
-              {competences.map((c) => (
-                <option key={c.competenceId} value={c.competenceId}>{c.nom}</option>
-              ))}
-            </select>
-            <button
-              onClick={async () => {
-                if (!relFormationId || !relCompetenceId) return;
-                await catalogueApi.lierFormationCompetence(Number(relFormationId), Number(relCompetenceId));
-                afficher("Relation ENSEIGNE ajoutée !");
-              }}
-            >
-              Lier
-            </button>
+        <div className="grid-2" style={{ gap: 16 }}>
+          {/* ENSEIGNE */}
+          <div style={{ background: "var(--surface-2)", padding: 14, borderRadius: 10, border: "1px solid var(--border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#a5b4fc", marginBottom: 10 }}>
+              ENSEIGNE (Formation → Compétence)
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <select style={{ flex: 1, minWidth: 120 }} value={relFormationId} onChange={(e) => setRelFormationId(e.target.value)}>
+                <option value="">-- Formation --</option>
+                {formations.map((f) => (
+                  <option key={f.formationId} value={f.formationId}>{f.nom}</option>
+                ))}
+              </select>
+              <select style={{ flex: 1, minWidth: 120 }} value={relCompetenceId} onChange={(e) => setRelCompetenceId(e.target.value)}>
+                <option value="">-- Compétence --</option>
+                {competences.map((c) => (
+                  <option key={c.competenceId} value={c.competenceId}>{c.nom}</option>
+                ))}
+              </select>
+              <button
+                className="btn-primary"
+                onClick={async () => {
+                  if (!relFormationId || !relCompetenceId) return;
+                  await catalogueApi.lierFormationCompetence(Number(relFormationId), Number(relCompetenceId));
+                  afficher("Relation ENSEIGNE ajoutée !");
+                }}
+              >
+                Lier
+              </button>
+            </div>
           </div>
 
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <strong>PREREQUIS :</strong>
-            <select value={relFormationId} onChange={(e) => setRelFormationId(e.target.value)}>
-              <option value="">-- Formation --</option>
-              {formations.map((f) => (
-                <option key={f.formationId} value={f.formationId}>{f.nom}</option>
-              ))}
-            </select>
-            <span>nécessite →</span>
-            <select value={relPrerequisId} onChange={(e) => setRelPrerequisId(e.target.value)}>
-              <option value="">-- Prérequis --</option>
-              {formations.map((f) => (
-                <option key={f.formationId} value={f.formationId}>{f.nom}</option>
-              ))}
-            </select>
-            <button
-              onClick={async () => {
-                if (!relFormationId || !relPrerequisId) return;
-                await catalogueApi.lierPrerequis(Number(relFormationId), Number(relPrerequisId));
-                afficher("Relation PREREQUIS ajoutée !");
-              }}
-            >
-              Lier
-            </button>
+          {/* PREREQUIS */}
+          <div style={{ background: "var(--surface-2)", padding: 14, borderRadius: 10, border: "1px solid var(--border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#a5b4fc", marginBottom: 10 }}>
+              PREREQUIS (Formation nécessite → Formation)
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <select style={{ flex: 1, minWidth: 120 }} value={relFormationId} onChange={(e) => setRelFormationId(e.target.value)}>
+                <option value="">-- Formation --</option>
+                {formations.map((f) => (
+                  <option key={f.formationId} value={f.formationId}>{f.nom}</option>
+                ))}
+              </select>
+              <select style={{ flex: 1, minWidth: 120 }} value={relPrerequisId} onChange={(e) => setRelPrerequisId(e.target.value)}>
+                <option value="">-- Prérequis --</option>
+                {formations.map((f) => (
+                  <option key={f.formationId} value={f.formationId}>{f.nom}</option>
+                ))}
+              </select>
+              <button
+                className="btn-primary"
+                onClick={async () => {
+                  if (!relFormationId || !relPrerequisId) return;
+                  await catalogueApi.lierPrerequis(Number(relFormationId), Number(relPrerequisId));
+                  afficher("Relation PREREQUIS ajoutée !");
+                }}
+              >
+                Lier
+              </button>
+            </div>
           </div>
 
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <strong>EXIGE :</strong>
-            <select value={relMetierId} onChange={(e) => setRelMetierId(e.target.value)}>
-              <option value="">-- Métier --</option>
-              {metiers.map((m) => (
-                <option key={m.metierId} value={m.metierId}>{m.nom}</option>
-              ))}
-            </select>
-            <span>→</span>
-            <select value={relCompetenceId} onChange={(e) => setRelCompetenceId(e.target.value)}>
-              <option value="">-- Compétence --</option>
-              {competences.map((c) => (
-                <option key={c.competenceId} value={c.competenceId}>{c.nom}</option>
-              ))}
-            </select>
-            <input
-              type="number"
-              min={1}
-              max={5}
-              style={{ width: 55 }}
-              value={relImportance}
-              onChange={(e) => setRelImportance(Number(e.target.value))}
-            />
-            <button
-              onClick={async () => {
-                if (!relMetierId || !relCompetenceId) return;
-                await catalogueApi.lierMetierCompetence(Number(relMetierId), Number(relCompetenceId), relImportance);
-                afficher("Relation EXIGE ajoutée !");
-              }}
-            >
-              Lier
-            </button>
+          {/* EXIGE */}
+          <div style={{ background: "var(--surface-2)", padding: 14, borderRadius: 10, border: "1px solid var(--border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#a5b4fc", marginBottom: 10 }}>
+              EXIGE (Métier → Compétence + importance)
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <select style={{ flex: 1, minWidth: 110 }} value={relMetierId} onChange={(e) => setRelMetierId(e.target.value)}>
+                <option value="">-- Métier --</option>
+                {metiers.map((m) => (
+                  <option key={m.metierId} value={m.metierId}>{m.nom}</option>
+                ))}
+              </select>
+              <select style={{ flex: 1, minWidth: 110 }} value={relCompetenceId} onChange={(e) => setRelCompetenceId(e.target.value)}>
+                <option value="">-- Compétence --</option>
+                {competences.map((c) => (
+                  <option key={c.competenceId} value={c.competenceId}>{c.nom}</option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min={1}
+                max={5}
+                style={{ width: 60 }}
+                value={relImportance}
+                onChange={(e) => setRelImportance(Number(e.target.value))}
+              />
+              <button
+                className="btn-primary"
+                onClick={async () => {
+                  if (!relMetierId || !relCompetenceId) return;
+                  await catalogueApi.lierMetierCompetence(Number(relMetierId), Number(relCompetenceId), relImportance);
+                  afficher("Relation EXIGE ajoutée !");
+                }}
+              >
+                Lier
+              </button>
+            </div>
           </div>
 
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <strong>APPARTIENT_A :</strong>
-            <select value={relFormationId} onChange={(e) => setRelFormationId(e.target.value)}>
-              <option value="">-- Formation --</option>
-              {formations.map((f) => (
-                <option key={f.formationId} value={f.formationId}>{f.nom}</option>
-              ))}
-            </select>
-            <span>→</span>
-            <select value={relDomaineId} onChange={(e) => setRelDomaineId(e.target.value)}>
-              <option value="">-- Domaine --</option>
-              {domaines.map((d) => (
-                <option key={d.domaineId} value={d.domaineId}>{d.nom}</option>
-              ))}
-            </select>
-            <button
-              onClick={async () => {
-                if (!relFormationId || !relDomaineId) return;
-                await catalogueApi.lierFormationDomaine(Number(relFormationId), Number(relDomaineId));
-                afficher("Relation APPARTIENT_A ajoutée !");
-              }}
-            >
-              Lier
-            </button>
+          {/* APPARTIENT_A */}
+          <div style={{ background: "var(--surface-2)", padding: 14, borderRadius: 10, border: "1px solid var(--border)" }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#a5b4fc", marginBottom: 10 }}>
+              APPARTIENT_A (Formation → Domaine)
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <select style={{ flex: 1, minWidth: 120 }} value={relFormationId} onChange={(e) => setRelFormationId(e.target.value)}>
+                <option value="">-- Formation --</option>
+                {formations.map((f) => (
+                  <option key={f.formationId} value={f.formationId}>{f.nom}</option>
+                ))}
+              </select>
+              <select style={{ flex: 1, minWidth: 120 }} value={relDomaineId} onChange={(e) => setRelDomaineId(e.target.value)}>
+                <option value="">-- Domaine --</option>
+                {domaines.map((d) => (
+                  <option key={d.domaineId} value={d.domaineId}>{d.nom}</option>
+                ))}
+              </select>
+              <button
+                className="btn-primary"
+                onClick={async () => {
+                  if (!relFormationId || !relDomaineId) return;
+                  await catalogueApi.lierFormationDomaine(Number(relFormationId), Number(relDomaineId));
+                  afficher("Relation APPARTIENT_A ajoutée !");
+                }}
+              >
+                Lier
+              </button>
+            </div>
           </div>
         </div>
       </section>
