@@ -11,6 +11,8 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<GrapheRepository>();
 builder.Services.AddScoped<CatalogueRepository>();
 builder.Services.AddScoped<RecommandationService>();
+builder.Services.AddScoped<HistoriquePdfService>();
+
 
 
 
